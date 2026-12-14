@@ -1,0 +1,88 @@
+{
+  "brand": "SLAForge — Cloud & Vendor SLA Breach Auditor",
+  "networks": [
+    {
+      "name": "slaforge_auditor",
+      "front_man": "sla_concierge",
+      "hocon": "./slaforge_auditor.network.json",
+      "description": "Audit cloud and vendor outages against SLA credit tiers. Deterministic uptime, overlap deduplication, maintenance exclusion, credit brackets and filing deadline; private contract values never leave the browser.",
+      "tags": [
+        "agentified-website",
+        "sla",
+        "finops",
+        "privacy"
+      ],
+      "sample_queries": [
+        "Audit the multi-region database outage and tell me which credit tier applies.",
+        "How much downtime is billable once the maintenance window is excluded?",
+        "Is the filing window still open, and when does it close?",
+        "Seal the claim dossier for the current audit."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "direct_byok": true
+  },
+  "allowed_peers": [
+    "self"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the sites in allowed_peers, after the visitor agrees on a consent card. \"self\" is this site's own public action bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "slaforge_auditor",
+    "front_man": "sla_concierge",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#4cc9f0"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "links": "./links.json",
+    "exports": [
+      {
+        "network": "slaforge_auditor",
+        "front_man": "sla_concierge",
+        "aliases": [
+          "slaforge_auditor",
+          "sla_concierge"
+        ],
+        "url": "slaforge_auditor"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_audit_state",
+      "list_sla_templates",
+      "calculate_sla_breach",
+      "add_incident",
+      "seal_claim_dossier",
+      "get_sla_summary",
+      "calculate_credit_tier"
+    ]
+  }
+}

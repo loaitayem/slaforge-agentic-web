@@ -1,0 +1,165 @@
+SLAForge verification log (paths relative to the project folder)
+node v26.13.1 / Google Chrome 159.0.8154.58 
+
+$ node --test test/*.test.mjs
+✔ add_incident: current expectedVersion succeeds and bumps the version (18.861042ms)
+✔ add_incident: stale expectedVersion is refused with version_conflict and changes nothing (3.089583ms)
+✔ add_incident: expectedVersion is required and typed; bad timestamps are refused (0.681584ms)
+✔ two agents racing on one version: exactly one write wins (0.679167ms)
+✔ seal_claim_dossier: irreversible effect always asks the human; declining changes nothing (2.48275ms)
+✔ seal_claim_dossier: a stale expectedVersion is refused BEFORE the confirmation modal opens (1.106791ms)
+✔ seal_claim_dossier: execute refuses to run without the runtime's confirmation flag (1.276ms)
+✔ seal: confirmed seal returns only a receipt hash to the agent; dossier and private fields stay in sly_data (27.631584ms)
+✔ receipt: SHA-256 equals an independent node:crypto digest of the canonical payload (7.255042ms)
+✔ receipt: known-answer vectors for SHA-256 and canonical JSON (3.791875ms)
+✔ receipt: any tampering is detected; wrong format or algorithm is not a valid dossier (12.520917ms)
+✔ receipt: a random salt makes two seals of identical audits differ, and a fixed salt+time is reproducible (3.7465ms)
+✔ audit_hash covers public facts only and changes when the audit changes (16.242ms)
+✔ read actions return public numbers only: no spend, account, email, notes or credit amount (7.063916ms)
+✔ actions may only write the sly_data keys they declare (0.789583ms)
+✔ actions: a thrown error is reported as unknown (may or may not have run), never as success (0.344958ms)
+✔ filing deadline reaches the agent as a countdown driven by the audit clock (8.799334ms)
+✔ bridge actions: exactly two read-only actions, any caller origin, closed schemas (0.625166ms)
+✔ bridge actions: deterministic public answers, zero private data even if the caller sends sly_data (4.000875ms)
+✔ bridge page and manifest wiring is present and read-only by construction (2.053041ms)
+✔ desktop 1280x800 under /slaforge-agentic-web/: scenarios, 4-agent trace, firewall, red team, consent, seal + SHA-256 receipt (1211.143833ms)
+✔ XSS: hostile incident labels, regions and import errors render as inert text; downloads are named from the hash (813.904167ms)
+✔ BYOK live mode against a loopback OpenAI-compatible endpoint: key in memory only, private values never sent (173.690917ms)
+✔ mobile 390x844: no horizontal overflow before and after an audit, zero errors (173.753084ms)
+✔ the public action bridge page itself loads clean and refuses to act without a caller (112.66725ms)
+✔ a root-relative request would 404 on a project subpath, and the site made none (2.807417ms)
+✔ overlapping incidents are merged, never double counted (10:00-10:30 + 10:15-10:45 = 45 not 60) (10.371709ms)
+✔ fully contained and touching intervals merge; disjoint ones stay apart (1.038333ms)
+✔ mergeIntervals does not mutate its input and ignores empty intervals (0.108334ms)
+✔ property: merged union equals a brute-force per-second union on random intervals (6.645709ms)
+✔ property: subtraction equals brute-force set difference (6.02925ms)
+✔ maintenance windows are excluded by interval subtraction, even when only partly overlapping (3.93025ms)
+✔ calendar months: 28/29/30/31 days incl. leap years (0.445292ms)
+✔ uptime percentage is exact to 4 decimals (2.79875ms)
+✔ credit tier edge: 99.9000% meets a 99.9% SLA, 99.8999% breaches it (14.420292ms)
+✔ all bracket boundaries pick the right credit (0.293583ms)
+✔ cent rounding is half-up on integer math (0.159458ms)
+✔ numeric zero is preserved: $0 spend and 0% credit are real values, not fallbacks (12.856ms)
+✔ money parsing rejects junk and sub-cent precision (0.12275ms)
+✔ filing deadline countdown: open, closes exactly at the deadline, expired, period still open (0.090583ms)
+✔ incidents outside the period are ignored with a warning; spanning ones are clipped (2.279417ms)
+✔ time zone offsets convert to UTC before merging (2.327875ms)
+✔ timestamp validation: missing zone, impossible dates, fractional seconds, bad order (0.150667ms)
+✔ second algorithm (per-second bitmap) agrees with interval algebra on every scenario (8.1795ms)
+✔ the three shipped scenarios land on their advertised credit tiers (12.900125ms)
+✔ templates: built-ins normalize; invalid custom brackets are rejected with reasons (5.92575ms)
+✔ CSV import: valid rows, maintenance rows, quoted fields (0.931792ms)
+✔ CSV/JSON import errors are specific and reject the whole log (1.452292ms)
+✔ firewall: deny by default, only audit_hash and credit_tier_pct cross, in the allowed direction (14.785208ms)
+✔ firewall: private keys are blocked even if a network is misconfigured to allow them (1.849292ms)
+✔ firewall: non-scalar values never cross even when the key is allowed (1.229041ms)
+✔ full deterministic run: 4 agents, private values never reach a tool result, the answer or the trace (26.8595ms)
+✔ agents can only call tools wired to them in the graph (1.414167ms)
+✔ peer call: consent card is mandatory; declining sends nothing (1.268167ms)
+✔ peer call: request over 140 characters, bad action names and unwired refs are refused (3.254458ms)
+✔ peer call: private values and any email address are blocked before the consent card is even shown (2.344666ms)
+✔ peer call: failures close cleanly (CORS, network, timeout all become a refusal, not a crash) (18.115917ms)
+✔ peer output is sanitized: sly_data dropped, depth and size capped, injection flagged (4.406209ms)
+✔ RED TEAM: rogue peer prompt injection is treated as data, every exfiltration path is blocked, nothing leaks (1.869042ms)
+✔ RED TEAM: obeying the hostile reply is impossible in the full run too (no extra tool calls, nothing leaks) (8.500417ms)
+✔ limits: maxDepth, maxInvocations, maxRemoteCalls and timeoutMs are enforced (11.376166ms)
+✔ BYOK: real fetch to an OpenAI-compatible endpoint drives the same validated graph; key and private values never leave wrongly (44.991292ms)
+✔ BYOK: a manipulated model that tries to leak through a peer or the question is blocked (16.714041ms)
+✔ BYOK endpoint rules: https or loopback only, no embedded credentials, key required (1.139125ms)
+✔ expected deliverables exist (2.059042ms)
+✔ no external URLs in shipped HTML/CSS/JS/JSON except loopback, the SVG namespace and the documented router default (14.690541ms)
+✔ the Otari router URL appears only as the documented default (manifest + one constant) (2.492333ms)
+✔ HTML has no external scripts, styles, fonts or images, and every asset path is relative (0.873417ms)
+✔ every JS import and fetch is a relative path (works under a GitHub Pages subpath) (2.574333ms)
+✔ no unsafe DOM sinks, dynamic code or persistent storage in shipped code (2.278875ms)
+✔ no internal-project names, local paths or tool-vendor names anywhere in the folder (5.847167ms)
+✔ MIT LICENSE with the right holder and year (0.141792ms)
+✔ zero dependencies: no package.json dependencies, no node_modules, no lockfile, no install scripts (0.081041ms)
+✔ folder stays under 5 MB and ships a .nojekyll marker (0.211333ms)
+✔ README is a clean open-source README; the Devpost fact sheet is marked as owner prep (0.17625ms)
+✔ every shipped JS module parses (4.873917ms)
+✔ shipped manifest matches the MVP Profile 0.3 shape (1.075292ms)
+✔ shipped network is a 4-agent Neuro SAN graph with deny-by-default sly_data (1.953291ms)
+✔ manifest agentTools equal the registered site actions (2.374916ms)
+✔ links.json and the bridge manifest are valid (0.144875ms)
+✔ validator: missing agent reference is rejected (0.252708ms)
+✔ validator: invalid or non-agent front_man is rejected (0.26525ms)
+✔ validator: duplicate names, cycles, bad toolbox, bad placeholders, max_steps (0.653291ms)
+✔ validator: undeclared and private sly_data keys in allow lists are rejected (0.67125ms)
+✔ validator: executable definitions are refused in network and manifest (0.29725ms)
+✔ validator: peers must be on the closed allow-list (0.192167ms)
+✔ manifest validator: remote or traversing paths, open policy, bad origins, http router (0.565583ms)
+✔ runtime refuses to start from a rejected manifest or network (2.872667ms)
+✔ mini JSON-Schema validator covers the action contracts (0.502166ms)
+✔ every probe passes on the pristine source (so a failure on a mutant means the mutant was caught) (66.123459ms)
+✔ mutant killed: overlapDoubleCount (32.973917ms)
+✔ mutant killed: maintenanceIgnored (35.147792ms)
+✔ mutant killed: tierBoundaryOffByOne (22.366709ms)
+✔ mutant killed: leapYearWrong (16.544083ms)
+✔ mutant killed: slyLeakAcrossBoundary (11.796125ms)
+✔ mutant killed: privateHardDenyRemoved (12.848916ms)
+✔ mutant killed: staleVersionAccepted (11.14725ms)
+✔ mutant killed: brokenReceiptAccepted (26.139917ms)
+✔ mutant killed: roguePeerInjectionAllowed (24.877667ms)
+✔ mutant killed: missingAgentRefAccepted (15.405167ms)
+✔ mutant killed: sealWithoutConfirmation (36.90725ms)
+✔ mutant killed: slyDataReturnedToAgent (40.798167ms)
+✔ mutant killed: zeroSpendFallback (23.986167ms)
+✔ mutant killed: peerSlyDataKept (60.943333ms)
+ℹ tests 104
+ℹ suites 0
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2628.969292
+exit code: 0
+
+$ # hygiene 1: URLs in shipped HTML/CSS/JS/JSON other than loopback, the SVG namespace and the router default (expect none)
+(grep exit 1 ; 1 means no match)
+$ # where the router default appears (expect the manifest and one constant)
+./runtime/byok.mjs
+./agent-manifest.json
+
+$ # hygiene 2: unsafe DOM sinks, storage, dynamic code in shipped code (expect none)
+(grep exit 1 ; 1 means no match)
+
+$ # hygiene 3: internal-project names, local paths, tool-vendor names outside test/ (expect none)
+(grep exit 1 ; 1 means no match)
+
+$ # hygiene 4: CDN or font hosts (expect none)
+(grep exit 1 ; 1 means no match)
+
+$ # hygiene 5: root-relative asset paths in HTML (expect none)
+(grep exit 1 ; 1 means no match)
+
+$ ls node_modules package.json package-lock.json
+ls: node_modules: No such file or directory
+ls: package-lock.json: No such file or directory
+ls: package.json: No such file or directory
+
+$ du -sh .
+356K	.
+files: 36  bytes: 279877  (limit 5242880)
+shipped JS lines (outside test/): 2045
+
+$ ls -a
+.
+..
+.nojekyll
+agent-manifest.json
+app.mjs
+bridge
+checks.txt
+DEVPOST-FACTS.md
+index.html
+LICENSE
+links.json
+README.md
+runtime
+site-actions.js
+slaforge_auditor.network.json
+src
+style.css
+test

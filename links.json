@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "slaforge_auditor": {
+      "self/slaforge_bridge": "https://loaitayem.github.io/slaforge-agentic-web/slaforge_auditor"
+    }
+  }
+}

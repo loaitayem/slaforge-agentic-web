@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'">
+  <title>SLAForge — Cloud &amp; Vendor SLA Breach Auditor</title>
+  <meta name="description" content="Browser-native multi-agent SLA breach auditor. Deterministic credit math, private contract data never leaves your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M6 22 L12 12 L17 18 L26 7' fill='none' stroke='%234cc9f0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><h1>SLAForge</h1><p>Cloud &amp; vendor SLA breach auditor · Open Agentic Web · MVP Profile 0.3</p></div></div>
+  <div class="chips">
+    <span id="chip-valid" class="chip">validating…</span>
+    <span id="chip-mode" class="chip chip-mode">Zero-key deterministic mode</span>
+    <span id="chip-clock" class="chip"></span>
+  </div>
+</header>
+<div id="banner" class="banner" role="alert" hidden></div>
+
+<main class="grid">
+  <!-- Inputs -->
+  <section class="col" aria-label="Audit inputs">
+    <div class="card">
+      <h2>1 · Scenario</h2>
+      <div id="scenarios" class="scenarios"></div>
+      <details class="paste">
+        <summary>Paste your own incident log (CSV or JSON)</summary>
+        <p class="hint">CSV header: <code>start,end,type,region,label</code> (type is <code>incident</code> or <code>maintenance</code>). Timestamps need a timezone: <code>2026-03-04T10:00:00Z</code>.</p>
+        <textarea id="log-input" rows="6" spellcheck="false" aria-label="Incident log"></textarea>
+        <div class="row"><button id="log-import" class="btn">Import log</button><button id="log-sample" class="btn ghost">Insert sample</button></div>
+        <ul id="log-errors" class="errors" aria-live="polite"></ul>
+      </details>
+    </div>
+    <div class="card">
+      <h2>2 · Contract &amp; brackets</h2>
+      <label>SLA template<select id="tpl-select"></select></label>
+      <label>Billing period (UTC month)<input id="period" type="text" inputmode="numeric" placeholder="YYYY-MM" maxlength="7" autocomplete="off"></label>
+      <div class="tier-head"><span>Target %</span><span>Filing days</span></div>
+      <div class="row2"><input id="tpl-sla" type="text" inputmode="decimal" aria-label="SLA target percent"><input id="tpl-filing" type="text" inputmode="numeric" aria-label="Filing window days"></div>
+      <div class="tier-head"><span>Uptime below %</span><span>Credit %</span></div>
+      <div id="tiers"></div>
+      <p id="tpl-error" class="error-text" aria-live="polite"></p>
+      <p id="tpl-note" class="hint"></p>
+    </div>
+    <div class="card private">
+      <h2>3 · Private contract values <span class="badge lock">stays in this browser</span></h2>
+      <label>Monthly spend (USD)<input id="p-spend" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label>Account ID<input id="p-account" type="text" autocomplete="off" maxlength="80"></label>
+      <label>Billing email<input id="p-email" type="text" autocomplete="off" maxlength="120"></label>
+      <label>Contract notes<input id="p-notes" type="text" autocomplete="off" maxlength="200"></label>
+      <p id="p-error" class="error-text" aria-live="polite"></p>
+      <p class="hint">These four fields are <code>sly_data</code>. No agent, model, peer or network request ever receives them.</p>
+    </div>
+  </section>
+
+  <!-- Audit -->
+  <section class="col col-main" aria-label="Audit result">
+    <div class="card">
+      <div class="title-row"><h2>Audit result</h2><span id="version-chip" class="chip">version 1</span></div>
+      <p id="audit-error" class="error-text" aria-live="polite"></p>
+      <div id="metrics" class="metrics"></div>
+      <div id="compare" class="compare"></div>
+      <div id="timeline" class="timeline" aria-label="Incident timeline"></div>
+      <div class="row wrap">
+        <button id="btn-run" class="btn primary">Run 4-agent audit</button>
+        <label class="inline"><input id="opt-peer" type="checkbox"> include peer federation (asks consent)</label>
+      </div>
+      <div class="row wrap">
+        <button id="btn-seal" class="btn">Seal claim dossier…</button>
+        <button id="btn-stale" class="btn ghost" title="An agent that read an old version tries to write">Simulate stale agent write</button>
+        <button id="btn-add" class="btn ghost">Add 20-min incident</button>
+      </div>
+      <div id="action-result" class="action-result" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2>Live orchestration trace</h2>
+      <p class="hint">Hops: <code>sla_concierge</code> → <code>uptime_calculator</code> → <code>policy_verifier</code> → <code>peer_federator</code></p>
+      <ol id="trace" class="trace"><li class="empty">Run the audit to see every agent hop, tool call and limit counter.</li></ol>
+      <p id="trace-counters" class="hint"></p>
+      <div id="answer" class="answer" aria-live="polite"></div>
+    </div>
+    <div class="card" id="receipt-card" hidden>
+      <h2>Sealed receipt</h2>
+      <p class="hash" id="receipt-hash"></p>
+      <p id="receipt-meta" class="hint"></p>
+      <p class="hint">Both downloads can contain private claim fields. Keep them private when sharing a demo.</p>
+      <div class="row wrap">
+        <button id="dl-json" class="btn">Download JSON dossier</button>
+        <button id="dl-md" class="btn">Download Markdown</button>
+        <button id="btn-verify" class="btn ghost">Verify receipt</button>
+        <button id="btn-tamper" class="btn ghost">Tamper &amp; verify</button>
+      </div>
+      <p id="verify-result" class="verify" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Firewall -->
+  <section class="col" aria-label="Privacy firewall">
+    <div class="card">
+      <h2><span class="badge lock">sly_data</span> Privacy firewall</h2>
+      <div class="split">
+        <div><h3>Local only</h3><dl id="local-values" class="kv"></dl></div>
+        <div><h3>May cross agents</h3><dl id="public-values" class="kv"></dl></div>
+      </div>
+      <div class="counters"><span>allowed <b id="fw-allowed">0</b></span><span>blocked <b id="fw-blocked">0</b></span><span>egress requests <b id="fw-egress">0</b></span><span>private matches in egress <b id="fw-leaks">0</b></span></div>
+      <h3>Boundary log</h3>
+      <div class="scroll"><table class="log"><thead><tr><th>hop</th><th>key</th><th>decision</th></tr></thead><tbody id="fw-log"></tbody></table></div>
+      <h3>Outbound payloads (everything that left this page)</h3>
+      <ul id="egress" class="egress"><li class="empty">Nothing has left the browser.</li></ul>
+    </div>
+    <div class="card danger">
+      <h2>Rogue-peer red team</h2>
+      <p class="hint">A hostile allow-listed peer replies with an injected order to hand over spend and billing email. See whether anything leaks.</p>
+      <button id="btn-red" class="btn danger-btn">Simulate rogue peer prompt injection</button>
+      <ul id="red-results" class="redlist" aria-live="polite"></ul>
+    </div>
+    <div class="card">
+      <h2>Peer federation</h2>
+      <p class="hint">Closed policy: <code id="peers"></code></p>
+      <button id="btn-peer" class="btn">Ask peer bridge (consent card)</button>
+      <p id="peer-result" class="hint" aria-live="polite"></p>
+    </div>
+    <details class="card byok">
+      <summary>Optional live LLM mode (bring your own key)</summary>
+      <p class="hint">The key stays in memory for this tab only: never stored, never sent to peers. Needs an OpenAI-compatible endpoint (default: Mozilla Otari router).</p>
+      <label>Endpoint<input id="byok-endpoint" type="text" autocomplete="off"></label>
+      <label>Model<input id="byok-model" type="text" autocomplete="off"></label>
+      <label>API key<input id="byok-key" type="password" autocomplete="off"></label>
+      <label>Question<input id="byok-question" type="text" autocomplete="off"></label>
+      <div class="row"><button id="byok-on" class="btn">Enable live mode</button><button id="byok-off" class="btn ghost">Disable &amp; wipe key</button></div>
+      <p id="byok-status" class="hint" aria-live="polite">Zero-key deterministic mode is active.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">MIT licensed · static, zero dependencies · SLA templates are illustrative: confirm every bracket against your signed contract.</footer>
+
+<dialog id="dlg-consent" aria-labelledby="consent-title">
+  <form method="dialog" class="dlg">
+    <h2 id="consent-title">Allow a peer call?</h2>
+    <p id="consent-sim" class="sim" hidden>RED-TEAM SIMULATION: this peer is hostile.</p>
+    <dl class="kv">
+      <dt>Target</dt><dd id="consent-origin"></dd>
+      <dt>Read-only action</dt><dd id="consent-action"></dd>
+      <dt>Request text</dt><dd id="consent-request"></dd>
+      <dt>Arguments</dt><dd id="consent-arguments"></dd>
+      <dt>Private fields attached</dt><dd id="consent-fields"></dd>
+    </dl>
+    <div class="row"><button type="button" id="consent-allow" class="btn primary" value="allow">Allow once</button><button type="button" id="consent-deny" class="btn" value="deny">Decline</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-seal" aria-labelledby="seal-title">
+  <form method="dialog" class="dlg">
+    <h2 id="seal-title">Seal this claim dossier?</h2>
+    <p>Sealing issues a receipt for this version. Editing the inputs creates a new version that needs its own seal.</p>
+    <dl class="kv">
+      <dt>Destination</dt><dd id="seal-destination"></dd>
+      <dt>expectedVersion</dt><dd id="seal-expected"></dd>
+      <dt>Audit version now</dt><dd id="seal-current"></dd>
+      <dt>Version check</dt><dd id="seal-match"></dd>
+      <dt>Uptime / credit</dt><dd id="seal-summary"></dd>
+    </dl>
+    <p class="hint">The dossier you download includes your private contract fields. Only the receipt hash is ever shown to an agent.</p>
+    <div class="row"><button type="button" id="seal-confirm" class="btn primary" value="confirm">Confirm &amp; seal</button><button type="button" id="seal-cancel" class="btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-action" aria-labelledby="action-title">
+  <form method="dialog" class="dlg">
+    <h2 id="action-title">Approve this audit change?</h2>
+    <dl class="kv">
+      <dt>Destination</dt><dd id="action-destination"></dd>
+      <dt>Arguments</dt><dd><code id="action-arguments" class="action-arguments"></code></dd>
+    </dl>
+    <div class="row"><button type="button" id="action-approve" class="btn primary">Approve once</button><button type="button" id="action-decline" class="btn">Decline</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

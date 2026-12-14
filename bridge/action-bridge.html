@@ -1,0 +1,16 @@
+<!doctype html>
+<!--
+  Public read-only action bridge. Other agent sites load this page in a hidden frame and call the
+  actions listed in ./agent-manifest.json (module ./bridge-actions.js). It never exposes studio
+  state, sly_data or write actions. Do not block framing for this folder.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="data:,">
+    <title>Action bridge</title>
+    <script type="module" src="../runtime/bridge-main.mjs"></script>
+  </head>
+  <body></body>
+</html>
