@@ -81,7 +81,10 @@ test("no internal-project names, local paths or tool-vendor names anywhere in th
   const hits = [];
   for (const f of textFiles) {
     if (rel(f) === SELF) continue;
-    const m = read(f).match(bad);
+    // The owner's order of December 17, 2026: the Fabroq logo on every product. Exactly one logo line at the foot of a page is allowed; the name stays banned everywhere else.
+    const marks = read(f).match(/<p class="fabroq-mark">[\s\S]*?<\/p>/g) || [];
+    if (marks.length > 1) hits.push(`${rel(f)}: more than one logo line`);
+    const m = read(f).replace(/<p class="fabroq-mark">[\s\S]*?<\/p>/, '').match(bad);
     if (m) hits.push(`${rel(f)}: ${m[0]}`);
   }
   assert.deepEqual(hits, []);
